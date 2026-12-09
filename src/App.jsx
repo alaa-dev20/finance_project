@@ -1,5 +1,4 @@
 import './App.css'
-import { Dashboard } from '@mui/icons-material';
 import Dashboard from './pages/Dashboard';
 import Sidebar from './Components/Sidebar';
 import Transactions from './pages/Transactions';
@@ -12,7 +11,7 @@ function App() {
       <div className='main_content'>
         <Navbar />
 
-        
+
         <Routes>
           <Route path='/' element={<Dashboard />} />
           <Route path='/ Transactions' element={<Transactions />} />
