@@ -1,9 +1,12 @@
 import './App.css'
-import Dashboard from './pages/Dashboard';
-import Sidebar from './Components/Sidebar';
-import Transactions from './pages/Transactions';
+import Dashboard from './pages/Dashboard'
+import Sidebar from './Components/Sidebar'
+import Transactions from './pages/Transactions'
 import Navbar from './Components/Navbar'
-import { Route } from 'react-router-dom';
+import { Routes, Route } from "react-router-dom"
+
+
+
 function App() {
   return (
     <div className='app'>
