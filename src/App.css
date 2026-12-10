@@ -272,3 +272,59 @@ body {
     font-size: 12px;
   }
 }
+
+
+
+/* FINAL THEME OVERRIDES */
+
+body {
+  background: #F5F0E6;
+  color: #101713;
+}
+
+.sidebar {
+  background: #101713;
+}
+
+.sidebar h2 {
+  color: #B6F2D1;
+}
+
+.sidebar nav a.active {
+  background: #B6F2D1;
+  color: #101713;
+}
+
+.main-content {
+  background: #F5F0E6;
+}
+
+.dashboard-heading h1,
+.navbar h3 {
+  color: #101713;
+}
+
+.stat-card {
+  background: #FFFFFF;
+  border: 1px solid #E8E4DB;
+}
+
+.stat-icon.purple,
+.stat-icon.green {
+  background: #B6F2D1;
+  color: #101713;
+}
+
+.stat-icon.red {
+  background: #FFF0DC;
+  color: #D97706;
+}
+
+.stat-card h2 {
+  color: #101713;
+}
+
+.financial-overview,
+.recent-transactions {
+  background: #FFFFFF;
+}
