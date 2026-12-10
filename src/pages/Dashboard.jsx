@@ -1,5 +1,4 @@
-import SideCart from '../Components/StatCard'
-
+import StatCard from '../Components/StatCard'
 import { Wallet , TrendingDown , TrendingUp } from '@mui/icons-material';
 
 
@@ -36,6 +35,7 @@ function Dashboard(){
                     color="red"
                     percentage="-4.5% this month"
                 />
+                
         </div>
 
     </div>
