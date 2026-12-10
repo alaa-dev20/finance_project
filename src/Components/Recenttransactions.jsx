@@ -1,5 +1,5 @@
 import {ShoppingBag,BriefcaseBusiness,House,Utensils} from 'lucide-react';
-
+import { Link } from 'react-router-dom';
 const transactions = [
 {
     id: 1,
@@ -49,9 +49,9 @@ return (
             <p>Your latest financial activity</p>
         </div>
 
-        <button className="view-all">
+        <Link to="/transactions" className="view-all">
             View All
-        </button>
+        </Link>
         </div>
 
         <div className="transactions-list">
