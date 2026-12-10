@@ -39,6 +39,9 @@ function Dashboard(){
                 
         </div>
 
+        <FinancialOverview />
+
+        <RecentTransactions />
     </div>
     );
 }
