@@ -40,57 +40,57 @@ const transactions = [
 ];
 
 function RecentTransactions() {
-  return (
-    <div className="recent-transactions">
+return (
+<div className="recent-transactions">
 
-      <div className="section-header">
+        <div className="section-header">
         <div>
             <h2>Recent Transactions</h2>
             <p>Your latest financial activity</p>
         </div>
 
         <button className="view-all">
-          View All
+            View All
         </button>
-      </div>
+        </div>
 
-      <div className="transactions-list">
+        <div className="transactions-list">
 
         {transactions.map((transaction) => {
 
-          const Icon = transaction.icon;
+            const Icon = transaction.icon;
 
-          return (
-            <div
-              className="transaction-item"
-              key={transaction.id}
-            >
-
-              <div className="transaction-info">
-
-                <div className={`transaction-icon ${transaction.type}`}>
-                  <Icon size={20} />
+            return (
+                <div
+                    className="transaction-item"
+                    key={transaction.id}
+                >
+    
+                <div className="transaction-info">
+    
+                    <div className={`transaction-icon ${transaction.type}`}>
+                        <Icon size={20} />
+                    </div>
+    
+                    <div>
+                        <h4>{transaction.title}</h4>
+                        <p>{transaction.category} · {transaction.date}</p>
+                    </div>
+    
                 </div>
-
-                <div>
-                  <h4>{transaction.title}</h4>
-                  <p>{transaction.category} · {transaction.date}</p>
+    
+                    <span className={`transaction-amount ${transaction.type}`}>
+                        {transaction.type === 'income' ? '+' : '-'}
+                        ${transaction.amount.toLocaleString()}
+                    </span>
+    
                 </div>
-
-              </div>
-
-              <span className={`transaction-amount ${transaction.type}`}>
-                {transaction.type === 'income' ? '+' : '-'}
-                ${transaction.amount.toLocaleString()}
-              </span>
-
-            </div>
-          );
+            );
         })}
 
-      </div>
-
     </div>
+
+</div>
   );
 }
 
