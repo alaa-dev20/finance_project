@@ -1,25 +1,49 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTransactions } from '../context/TransactionContext';
 
-function AddTransaction() {
-  const { addTransaction } = useTransactions();
+function AddTransaction({ editingTransaction, setEditingTransaction }) {
+  const { addTransaction, updateTransaction } = useTransactions();
 
-const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState({
     title: '',
     amount: '',
     type: 'expense',
     category: '',
     date: ''
-});
+  });
 
-const handleChange = (e) => {
+  useEffect(() => {
+    if (editingTransaction) {
+      setFormData({
+        title: editingTransaction.title,
+        amount: editingTransaction.amount,
+        type: editingTransaction.type,
+        category: editingTransaction.category,
+        date: editingTransaction.date
+      });
+    }
+  }, [editingTransaction]);
+
+  const handleChange = (e) => {
     const { name, value } = e.target;
 
     setFormData(prev => ({
       ...prev,
       [name]: value
     }));
+  };
+
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      amount: '',
+      type: 'expense',
+      category: '',
+      date: ''
+    });
+
+    setEditingTransaction(null);
   };
 
   const handleSubmit = (e) => {
@@ -40,30 +64,35 @@ const handleChange = (e) => {
       return;
     }
 
-    addTransaction({
-      ...formData,
-      amount: Number(formData.amount)
-    });
+    if (editingTransaction) {
+      updateTransaction(editingTransaction.id, {
+        ...formData,
+        amount: Number(formData.amount)
+      });
 
-    setFormData({
-      title: '',
-      amount: '',
-      type: 'expense',
-      category: '',
-      date: ''
-    });
+      alert('Transaction updated!');
+    } else {
+      addTransaction({
+        ...formData,
+        amount: Number(formData.amount)
+      });
 
-    alert('Transaction added successfully!');
+      alert('Transaction added!');
+    }
+
+    resetForm();
   };
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Add Transaction</h2>
+      <h2>
+        {editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
+      </h2>
 
       <input
         type="text"
         name="title"
-        placeholder="Transaction title"
+        placeholder="Title"
         value={formData.title}
         onChange={handleChange}
       />
@@ -100,7 +129,15 @@ const handleChange = (e) => {
         onChange={handleChange}
       />
 
-      <button type="submit">Add Transaction</button>
+      <button type="submit">
+        {editingTransaction ? 'Save Changes' : 'Add Transaction'}
+      </button>
+
+      {editingTransaction && (
+        <button type="button" onClick={resetForm}>
+          Cancel
+        </button>
+      )}
     </form>
   );
 }
