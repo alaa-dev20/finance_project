@@ -1,6 +1,7 @@
 import StatCard from '../Components/StatCard'
 import { Wallet , TrendingDown , TrendingUp } from '@mui/icons-material';
-
+import FinancialOverview from '../Components/Financialoverview';
+import RecentTransactions from '../Components/Recenttransactions';
 
 
 
