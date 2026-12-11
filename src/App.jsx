@@ -17,7 +17,7 @@ function App() {
 
         <Routes>
           <Route path='/' element={<Dashboard />} />
-          <Route path='/ Transactions' element={<Transactions />} />
+          <Route path='/Transactions' element={<Transactions />} />
         </Routes>
       </div>
     </div>
