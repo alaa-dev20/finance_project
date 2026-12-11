@@ -1,6 +1,6 @@
-
 import { useState, useEffect } from 'react';
 import { useTransactions } from '../context/TransactionContext';
+
 
 function AddTransaction({ editingTransaction, setEditingTransaction }) {
   const { addTransaction, updateTransaction } = useTransactions();
