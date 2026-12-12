@@ -1,10 +1,21 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
 const TransactionContext = createContext(null);
 
 export function TransactionProvider({ children }) {
-  const [transactions, setTransactions] = useState([]);
+const [transactions, setTransactions] = useState(() => {
+  const savedTransactions = localStorage.getItem('transactions');
 
+  return savedTransactions
+    ? JSON.parse(savedTransactions)
+    : [];
+  });
+  useEffect(() => {
+  localStorage.setItem(
+    'transactions',
+    JSON.stringify(transactions)
+  );
+}, [transactions]);
   const addTransaction = (transaction) => {
     const newTransaction = {
       id: crypto.randomUUID(),
@@ -40,6 +51,7 @@ export function TransactionProvider({ children }) {
       }}
     >
       {children}
+      
     </TransactionContext.Provider>
   );
 }
