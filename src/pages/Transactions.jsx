@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useTransactions } from '../context/TransactionContext';
 import AddTransaction from '../Components/AddTransaction';
@@ -8,22 +7,22 @@ function Transactions() {
 
   const [editingTransaction, setEditingTransaction] = useState(null);
 
-  // Search
+  // the partie of search
   const [search, setSearch] = useState('');
 
-  // Filters
+  // the partie of filters
   const [filterType, setFilterType] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
 
-  // Sorting
+  // the partie of  sorting
   const [sortBy, setSortBy] = useState('newest');
 
-  // Get unique categories
+  // get unique categories
   const categories = [
     ...new Set(transactions.map(t => t.category))
   ];
 
-  // Search + Filter + Sort
+  // search with filter and sort
   const filteredTransactions = transactions
     .filter(transaction => {
       const matchesSearch =
@@ -70,7 +69,7 @@ function Transactions() {
 
       <p>Total Transactions: {transactions.length}</p>
 
-      {/* Search */}
+
       <input
         type="text"
         placeholder="Search by title or category..."
@@ -78,7 +77,7 @@ function Transactions() {
         onChange={e => setSearch(e.target.value)}
       />
 
-      {/* Filter by type */}
+
       <select
         value={filterType}
         onChange={e => setFilterType(e.target.value)}
@@ -88,7 +87,7 @@ function Transactions() {
         <option value="expense">Expense</option>
       </select>
 
-      {/* Filter by category */}
+
       <select
         value={filterCategory}
         onChange={e => setFilterCategory(e.target.value)}
@@ -102,7 +101,7 @@ function Transactions() {
         ))}
       </select>
 
-      {/* Sort */}
+
       <select
         value={sortBy}
         onChange={e => setSortBy(e.target.value)}
@@ -115,7 +114,7 @@ function Transactions() {
 
       <h3>Results: {filteredTransactions.length}</h3>
 
-      {/* Transactions List */}
+
       {filteredTransactions.length === 0 ? (
         <p>No transactions found.</p>
       ) : (
