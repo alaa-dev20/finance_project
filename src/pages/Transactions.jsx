@@ -6,7 +6,9 @@ function Transactions() {
   const { transactions, deleteTransaction } = useTransactions();
 
   const [editingTransaction, setEditingTransaction] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
+  const transactionsPerPage = 5;
   // the partie of search
   const [search, setSearch] = useState('');
 
@@ -28,6 +30,20 @@ function Transactions() {
       const matchesSearch =
         transaction.title.toLowerCase().includes(search.toLowerCase()) ||
         transaction.category.toLowerCase().includes(search.toLowerCase());
+
+        const totalPages = Math.ceil(
+          filteredTransactions.length / transactionsPerPage
+        );
+        
+        const indexOfLastTransaction = currentPage * transactionsPerPage;
+        
+        const indexOfFirstTransaction =
+          indexOfLastTransaction - transactionsPerPage;
+        
+        const currentTransactions = filteredTransactions.slice(
+          indexOfFirstTransaction,
+          indexOfLastTransaction
+        );
 
       const matchesType =
         filterType === 'all' || transaction.type === filterType;
@@ -118,7 +134,7 @@ function Transactions() {
       {filteredTransactions.length === 0 ? (
         <p>No transactions found.</p>
       ) : (
-        filteredTransactions.map(transaction => (
+        currentTransactions.map(transaction => (
           <div key={transaction.id}>
             <h3>{transaction.title}</h3>
             <p>Amount: {transaction.amount} DH</p>
@@ -140,6 +156,27 @@ function Transactions() {
           </div>
         ))
       )}
+      <div className="pagination">
+
+  <button
+    onClick={() => setCurrentPage(prev => prev - 1)}
+    disabled={currentPage === 1}
+  >
+    Previous
+  </button>
+
+  <span>
+    Page {currentPage} of {totalPages}
+  </span>
+
+  <button
+    onClick={() => setCurrentPage(prev => prev + 1)}
+    disabled={currentPage === totalPages || totalPages === 0}
+  >
+    Next
+  </button>
+
+</div>
     </div>
   );
 }
