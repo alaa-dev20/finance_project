@@ -1,87 +1,102 @@
+import { useMemo } from 'react';
+import {BarChart,Bar,XAxis,YAxis,CartesianGrid,Tooltip,Legend,ResponsiveContainer} from 'recharts';
 
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer
-} from 'recharts';
-
-const data = [
-  { month: 'Jan', income: 4500, expenses: 2200 },
-  { month: 'Feb', income: 5200, expenses: 2800 },
-  { month: 'Mar', income: 4800, expenses: 1900 },
-  { month: 'Apr', income: 6500, expenses: 3100 },
-  { month: 'May', income: 5800, expenses: 2500 },
-  { month: 'Jun', income: 7500, expenses: 3200 },
-];
+import { useTransactions } from '../context/TransactionContext';
 
 function FinancialOverview() {
-return (
+  const { transactions } = useTransactions();
+
+  const data = useMemo(() => {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    const monthlyData = months.map((month, index) => ({
+      month,
+      monthIndex: index,
+      income: 0,
+      expenses: 0
+    }));
+
+    transactions.forEach(transaction => {
+      const date = new Date(transaction.date + 'T00:00:00');
+      const monthIndex = date.getMonth();
+
+      if (Number.isNaN(date.getTime())) return;
+
+      if (transaction.type === 'income') {
+        monthlyData[monthIndex].income += Number(transaction.amount);
+      } else if (transaction.type === 'expense') {
+        monthlyData[monthIndex].expenses += Number(transaction.amount);
+      }
+    });
+
+    return monthlyData;
+  }, [transactions]);
+
+  return (
     <div className="financial-overview">
 
       <div className="section-header">
         <div>
-            <h2>Financial Overview</h2>
-            <p>Income vs Expenses</p>
+          <h2>Financial Overview</h2>
+          <p>Income vs Expenses</p>
         </div>
 
-        <span className="chart-period">Last 6 months</span>
+        <span className="chart-period">This year</span>
       </div>
 
       <div className="chart-container">
         <ResponsiveContainer width="100%" height="100%">
-        <BarChart
+          <BarChart
             data={data}
             margin={{ top: 15, right: 10, left: 0, bottom: 5 }}
-        >
+          >
             <CartesianGrid
-                strokeDasharray="3 3"
-                vertical={false}
-                stroke="#E8E4DB"
+              strokeDasharray="3 3"
+              vertical={false}
+              stroke="#E8E4DB"
             />
 
             <XAxis
-                dataKey="month"
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: '#7A827D', fontSize: 12 }}
+              dataKey="month"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#7A827D', fontSize: 12 }}
             />
 
             <YAxis
-                axisLine={false}
-                tickLine={false}
-                tick={{ fill: '#7A827D', fontSize: 12 }}
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: '#7A827D', fontSize: 12 }}
             />
 
             <Tooltip
-            contentStyle={{
+              contentStyle={{
                 borderRadius: '12px',
                 border: 'none',
                 boxShadow: '0 5px 20px rgba(0,0,0,0.08)'
-            }}
+              }}
             />
 
             <Legend />
 
             <Bar
-                dataKey="income"
-                name="Income"
-                fill="#16865B"
-                radius={[6, 6, 0, 0]}
+              dataKey="income"
+              name="Income"
+              fill="#16865B"
+              radius={[6, 6, 0, 0]}
             />
 
             <Bar
-                dataKey="expenses"
-                name="Expenses"
-                fill="#D97706"
-                radius={[6, 6, 0, 0]}
+              dataKey="expenses"
+              name="Expenses"
+              fill="#D97706"
+              radius={[6, 6, 0, 0]}
             />
 
-        </BarChart>
+          </BarChart>
         </ResponsiveContainer>
       </div>
 
