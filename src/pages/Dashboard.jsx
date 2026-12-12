@@ -1,12 +1,11 @@
-import StatCard from '../Components/StatCard'
-import { Wallet , TrendingDown , TrendingUp } from '@mui/icons-material';
+
+import StatCard from '../Components/StatCard';
+import { Wallet, TrendingDown, TrendingUp } from '@mui/icons-material';
 import FinancialOverview from '../Components/Financialoverview';
 import RecentTransactions from '../Components/Recenttransactions';
 import { useTransactions } from '../context/TransactionContext';
 
-
-
-function Dashboard(){
+function Dashboard() {
     const { transactions } = useTransactions();
 
     const totalIncome = transactions
@@ -18,44 +17,47 @@ function Dashboard(){
         .reduce((total, transaction) => total + Number(transaction.amount), 0);
 
     const totalBalance = totalIncome - totalExpenses;
-    return(
-    <div className='Dashboard'>
-        <div className='Dashboard-heading'>
-            <div>
-                <h1>Finance Dashboard</h1>
-                <p>welcome back. Here's your financial overview</p>
+
+    return (
+        <div className='Dashboard'>
+            <div className='Dashboard-heading'>
+                <div>
+                    <h1>Finance Dashboard</h1>
+                    <p>Welcome back. Here's your financial overview</p>
+                </div>
             </div>
-        </div>
-        <div className="stats-container">
+
+            <div className="stats-container">
                 <StatCard
                     title="Total Balance"
-                    amount="{`${totalBalance.toFixed(2)} DH`}"
-                    icon={<Wallet size={22} />}
+                    amount={`${totalBalance.toFixed(2)} DH`}
+                    icon={<Wallet />}
                     color="purple"
-                    percentage="+12.5% this month"
+                    percentage="Current balance"
                 />
+
                 <StatCard
                     title="Total Income"
-                    amount="{`${totalIncome.toFixed(2)} DH`}"
-                    icon={<TrendingUp size={22} />}
+                    amount={`${totalIncome.toFixed(2)} DH`}
+                    icon={<TrendingUp />}
                     color="green"
-                    percentage="+8.2% this month"
+                    percentage="Total income"
                 />
+
                 <StatCard
                     title="Total Expenses"
-                    amount="{`${totalExpenses.toFixed(2)} DH`}"
-                    icon={<TrendingDown size={22} />}
+                    amount={`${totalExpenses.toFixed(2)} DH`}
+                    icon={<TrendingDown />}
                     color="red"
-                    percentage="-4.5% this month"
+                    percentage="Total expenses"
                 />
-                
+            </div>
+
+            <FinancialOverview />
+
+            <RecentTransactions />
         </div>
-
-        <FinancialOverview />
-
-        <RecentTransactions />
-    </div>
     );
 }
 
-export default Dashboard ;
+export default Dashboard;
