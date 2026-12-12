@@ -5,79 +5,97 @@ import AddTransaction from '../Components/AddTransaction';
 function Transactions() {
   const { transactions, deleteTransaction } = useTransactions();
 
+  // Edit transaction
   const [editingTransaction, setEditingTransaction] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
 
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
   const transactionsPerPage = 5;
-  // the partie of search
+
+  // Search
   const [search, setSearch] = useState('');
 
-  // the partie of filters
+  // Filters
   const [filterType, setFilterType] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
 
-  // the partie of  sorting
+  // Sorting
   const [sortBy, setSortBy] = useState('newest');
 
-  // get unique categories
+  // Get unique categories
   const categories = [
     ...new Set(transactions.map(t => t.category))
   ];
 
-  // search with filter and sort
-  const filteredTransactions = transactions
-    .filter(transaction => {
-      const matchesSearch =
-        transaction.title.toLowerCase().includes(search.toLowerCase()) ||
-        transaction.category.toLowerCase().includes(search.toLowerCase());
+  // Search + Filter
+  const filteredTransactions = transactions.filter(transaction => {
+    const matchesSearch =
+      transaction.title.toLowerCase().includes(search.toLowerCase()) ||
+      transaction.category.toLowerCase().includes(search.toLowerCase());
 
-        const totalPages = Math.ceil(
-          filteredTransactions.length / transactionsPerPage
-        );
-        
-        const indexOfLastTransaction = currentPage * transactionsPerPage;
-        
-        const indexOfFirstTransaction =
-          indexOfLastTransaction - transactionsPerPage;
-        
-        const currentTransactions = filteredTransactions.slice(
-          indexOfFirstTransaction,
-          indexOfLastTransaction
-        );
+    const matchesType =
+      filterType === 'all' || transaction.type === filterType;
 
-      const matchesType =
-        filterType === 'all' || transaction.type === filterType;
+    const matchesCategory =
+      filterCategory === 'all' ||
+      transaction.category === filterCategory;
 
-      const matchesCategory =
-        filterCategory === 'all' ||
-        transaction.category === filterCategory;
+    return matchesSearch && matchesType && matchesCategory;
+  });
 
-      return matchesSearch && matchesType && matchesCategory;
-    })
-    .sort((a, b) => {
-      if (sortBy === 'newest') {
-        return new Date(b.date) - new Date(a.date);
-      }
+  // Sorting
+  const sortedTransactions = [...filteredTransactions].sort((a, b) => {
+    if (sortBy === 'newest') {
+      return new Date(b.date) - new Date(a.date);
+    }
 
-      if (sortBy === 'oldest') {
-        return new Date(a.date) - new Date(b.date);
-      }
+    if (sortBy === 'oldest') {
+      return new Date(a.date) - new Date(b.date);
+    }
 
-      if (sortBy === 'highest') {
-        return Number(b.amount) - Number(a.amount);
-      }
+    if (sortBy === 'highest') {
+      return Number(b.amount) - Number(a.amount);
+    }
 
-      if (sortBy === 'lowest') {
-        return Number(a.amount) - Number(b.amount);
-      }
+    if (sortBy === 'lowest') {
+      return Number(a.amount) - Number(b.amount);
+    }
 
-      return 0;
-    });
+    return 0;
+  });
+
+  // Pagination
+  const totalPages = Math.ceil(
+    sortedTransactions.length / transactionsPerPage
+  );
+
+  const indexOfLastTransaction = currentPage * transactionsPerPage;
+
+  const indexOfFirstTransaction =
+    indexOfLastTransaction - transactionsPerPage;
+
+  const currentTransactions = sortedTransactions.slice(
+    indexOfFirstTransaction,
+    indexOfLastTransaction
+  );
+
+  // Handle Delete
+  const handleDelete = (id) => {
+    deleteTransaction(id);
+
+    if (
+      currentTransactions.length === 1 &&
+      currentPage > 1
+    ) {
+      setCurrentPage(prev => prev - 1);
+    }
+  };
 
   return (
     <div>
       <h1>My Transactions</h1>
 
+      {/* Add / Edit Transaction */}
       <AddTransaction
         editingTransaction={editingTransaction}
         setEditingTransaction={setEditingTransaction}
@@ -85,28 +103,37 @@ function Transactions() {
 
       <p>Total Transactions: {transactions.length}</p>
 
-
+      {/* Search */}
       <input
         type="text"
         placeholder="Search by title or category..."
         value={search}
-        onChange={e => setSearch(e.target.value)}
+        onChange={e => {
+          setSearch(e.target.value);
+          setCurrentPage(1);
+        }}
       />
 
-
+      {/* Filter by Type */}
       <select
         value={filterType}
-        onChange={e => setFilterType(e.target.value)}
+        onChange={e => {
+          setFilterType(e.target.value);
+          setCurrentPage(1);
+        }}
       >
         <option value="all">All Types</option>
         <option value="income">Income</option>
         <option value="expense">Expense</option>
       </select>
 
-
+      {/* Filter by Category */}
       <select
         value={filterCategory}
-        onChange={e => setFilterCategory(e.target.value)}
+        onChange={e => {
+          setFilterCategory(e.target.value);
+          setCurrentPage(1);
+        }}
       >
         <option value="all">All Categories</option>
 
@@ -117,10 +144,13 @@ function Transactions() {
         ))}
       </select>
 
-
+      {/* Sort */}
       <select
         value={sortBy}
-        onChange={e => setSortBy(e.target.value)}
+        onChange={e => {
+          setSortBy(e.target.value);
+          setCurrentPage(1);
+        }}
       >
         <option value="newest">Newest First</option>
         <option value="oldest">Oldest First</option>
@@ -128,15 +158,17 @@ function Transactions() {
         <option value="lowest">Lowest Amount</option>
       </select>
 
-      <h3>Results: {filteredTransactions.length}</h3>
+      {/* Results */}
+      <h3>Results: {sortedTransactions.length}</h3>
 
-
-      {filteredTransactions.length === 0 ? (
+      {/* Transactions List */}
+      {currentTransactions.length === 0 ? (
         <p>No transactions found.</p>
       ) : (
         currentTransactions.map(transaction => (
           <div key={transaction.id}>
             <h3>{transaction.title}</h3>
+
             <p>Amount: {transaction.amount} DH</p>
             <p>Type: {transaction.type}</p>
             <p>Category: {transaction.category}</p>
@@ -149,34 +181,38 @@ function Transactions() {
             </button>
 
             <button
-              onClick={() => deleteTransaction(transaction.id)}
+              onClick={() => handleDelete(transaction.id)}
             >
               Delete
             </button>
           </div>
         ))
       )}
-      <div className="pagination">
 
-  <button
-    onClick={() => setCurrentPage(prev => prev - 1)}
-    disabled={currentPage === 1}
-  >
-    Previous
-  </button>
+      {/* Pagination */}
+      {totalPages > 0 && (
+        <div className="pagination">
 
-  <span>
-    Page {currentPage} of {totalPages}
-  </span>
+          <button
+            onClick={() => setCurrentPage(prev => prev - 1)}
+            disabled={currentPage === 1}
+          >
+            Previous
+          </button>
 
-  <button
-    onClick={() => setCurrentPage(prev => prev + 1)}
-    disabled={currentPage === totalPages || totalPages === 0}
-  >
-    Next
-  </button>
+          <span>
+            Page {currentPage} of {totalPages}
+          </span>
 
-</div>
+          <button
+            onClick={() => setCurrentPage(prev => prev + 1)}
+            disabled={currentPage === totalPages}
+          >
+            Next
+          </button>
+
+        </div>
+      )}
     </div>
   );
 }
