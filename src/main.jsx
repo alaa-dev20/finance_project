@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { BrowserRouter } from 'react-router-dom';
-import { TransactionProvider,BudgetProvider } from './context/TransactionContext.jsx';
-
+import { TransactionProvider } from './context/TransactionContext.jsx';
+import { BudgetProvider } from './context/BudgetContext.jsx';
 import './index.css';
 import './App.css';
 
