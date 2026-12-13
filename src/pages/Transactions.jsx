@@ -70,6 +70,8 @@ const handleExportCSV = () => {
   // Filters
   const [filterType, setFilterType] = useState('all');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   // Sorting
   const [sortBy, setSortBy] = useState('newest');
