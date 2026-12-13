@@ -37,7 +37,7 @@ const handleExportCSV = () => {
     )
     .join("\n");
 
-  // Create CSV file
+  //  CSV file
   const blob = new Blob(
     ["\uFEFF" + csvContent],
     { type: "text/csv;charset=utf-8;" }
@@ -116,7 +116,7 @@ const handleExportCSV = () => {
     return 0;
   });
 
-  // Pagination
+  // partie pagination
   const totalPages = Math.ceil(
     sortedTransactions.length / transactionsPerPage
   );
@@ -131,7 +131,7 @@ const handleExportCSV = () => {
     indexOfLastTransaction
   );
 
-  // Handle Delete
+  // handle delete
   const handleDelete = (id) => {
     deleteTransaction(id);
 
