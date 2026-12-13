@@ -83,19 +83,31 @@ const handleExportCSV = () => {
 
   // Search + Filter
   const filteredTransactions = transactions.filter(transaction => {
-    const matchesSearch =
-      transaction.title.toLowerCase().includes(search.toLowerCase()) ||
-      transaction.category.toLowerCase().includes(search.toLowerCase());
+  const matchesSearch =
+    transaction.title.toLowerCase().includes(search.toLowerCase()) ||
+    transaction.category.toLowerCase().includes(search.toLowerCase());
 
-    const matchesType =
-      filterType === 'all' || transaction.type === filterType;
+  const matchesType =
+    filterType === 'all' || transaction.type === filterType;
 
-    const matchesCategory =
-      filterCategory === 'all' ||
-      transaction.category === filterCategory;
+  const matchesCategory =
+    filterCategory === 'all' ||
+    transaction.category === filterCategory;
 
-    return matchesSearch && matchesType && matchesCategory;
-  });
+  const matchesDateFrom =
+    !dateFrom || transaction.date >= dateFrom;
+
+  const matchesDateTo =
+    !dateTo || transaction.date <= dateTo;
+
+  return (
+    matchesSearch &&
+    matchesType &&
+    matchesCategory &&
+    matchesDateFrom &&
+    matchesDateTo
+  );
+});
 
   // Sorting
   const sortedTransactions = [...filteredTransactions].sort((a, b) => {
