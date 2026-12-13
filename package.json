@@ -16,6 +16,7 @@
     "@mui/material": "^9.6.0",
     "@reduxjs/toolkit": "^2.16.0",
     "date-fns": "^4.4.0",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-redux": "^9.3.1",
