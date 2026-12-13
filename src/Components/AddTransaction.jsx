@@ -10,7 +10,9 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
     amount: '',
     type: 'expense',
     category: '',
-    date: ''
+    date: '',
+    isRecurring: false,
+    frequency: 'monthly'
   });
 
   useEffect(() => {
@@ -128,6 +130,33 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
         value={formData.date}
         onChange={handleChange}
       />
+    <label>
+      <input
+        type="checkbox"
+        name="isRecurring"
+        checked={formData.isRecurring}
+        onChange={e =>
+          setFormData(prev => ({
+            ...prev,
+            isRecurring: e.target.checked
+          }))
+        }
+      />
+      Recurring Transaction
+    </label>
+    
+    {formData.isRecurring && (
+      <select
+        name="frequency"
+        value={formData.frequency}
+        onChange={handleChange}
+      >
+        <option value="daily">Daily</option>
+        <option value="weekly">Weekly</option>
+        <option value="monthly">Monthly</option>
+        <option value="yearly">Yearly</option>
+      </select>
+    )}
 
       <button type="submit">
         {editingTransaction ? 'Save Changes' : 'Add Transaction'}
