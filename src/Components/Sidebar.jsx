@@ -1,4 +1,4 @@
-
+import { BarChart3 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, ArrowLeftRight, Wallet } from 'lucide-react';
 
@@ -17,6 +17,10 @@ function Sidebar() {
         <NavLink to="/transactions">
           <ArrowLeftRight size={20} />
           Transactions
+        </NavLink>
+        <NavLink to="/reports">
+          <BarChart3 />
+          <span>Reports</span>
         </NavLink>
       </nav>
 
