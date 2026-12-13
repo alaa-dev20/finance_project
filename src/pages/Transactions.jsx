@@ -236,6 +236,20 @@ const handleExportCSV = () => {
           }}
         />
       </div>
+      {/* Reset Filters */}
+      <button
+        onClick={() => {
+          setSearch('');
+          setFilterType('all');
+          setFilterCategory('all');
+          setDateFrom('');
+          setDateTo('');
+          setSortBy('newest');
+          setCurrentPage(1);
+        }}
+      >
+        Reset Filters
+      </button>
 
       {/* Sort */}
       <select
