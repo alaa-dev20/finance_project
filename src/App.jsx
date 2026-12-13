@@ -4,7 +4,7 @@ import Sidebar from './Components/Sidebar'
 import Transactions from './pages/Transactions'
 import Navbar from './Components/Navbar'
 import { Routes, Route } from "react-router-dom"
-
+import Budgets from './pages/Budgets';
 
 
 function App() {
@@ -18,6 +18,7 @@ function App() {
         <Routes>
           <Route path='/' element={<Dashboard />} />
           <Route path='/Transactions' element={<Transactions />} />
+          <Route path="/budgets" element={<Budgets />} />
         </Routes>
       </div>
     </div>
