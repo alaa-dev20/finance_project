@@ -5,6 +5,58 @@ import AddTransaction from '../Components/AddTransaction';
 function Transactions() {
   const { transactions, deleteTransaction } = useTransactions();
 
+
+const handleExportCSV = () => {
+  if (transactions.length === 0) {
+    alert("No transactions to export!");
+    return;
+  }
+
+  const headers = [
+    "Title",
+    "Amount",
+    "Type",
+    "Category",
+    "Date"
+  ];
+
+  const rows = transactions.map((transaction) => [
+    transaction.title,
+    transaction.amount,
+    transaction.type,
+    transaction.category,
+    transaction.date
+  ]);
+
+  // Convert data to CSV format
+  const csvContent = [headers, ...rows]
+    .map((row) =>
+      row
+        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+        .join(",")
+    )
+    .join("\n");
+
+  // Create CSV file
+  const blob = new Blob(
+    ["\uFEFF" + csvContent],
+    { type: "text/csv;charset=utf-8;" }
+  );
+
+  // Download file
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "finance-transactions.csv";
+  link.click();
+
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    link.remove();
+  }, 100);
+};
+
   // Edit transaction
   const [editingTransaction, setEditingTransaction] = useState(null);
 
@@ -94,6 +146,9 @@ function Transactions() {
   return (
     <div>
       <h1>My Transactions</h1>
+      <button onClick={handleExportCSV}>
+        Export CSV
+      </button>
 
       {/* Add / Edit Transaction */}
       <AddTransaction
