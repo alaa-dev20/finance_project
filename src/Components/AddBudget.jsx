@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useBudgets } from "../context/BudgetContext";
 
@@ -11,14 +12,19 @@ function AddBudget() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!category || !amount || !month || Number(amount) <= 0) {
+    const cleanCategory = category.trim();
+    const numericAmount = Number(amount);
+
+    if (!cleanCategory || !month || !amount ||
+        !Number.isFinite(numericAmount) || numericAmount <= 0) {
       alert("Please enter valid budget information.");
       return;
     }
 
-    // Check if budget already exists
-    const alreadyExists = budgets.some(
-      (budget) => budget.category === category && budget.month === month,
+    const alreadyExists = budgets.some((budget) =>
+      budget.category?.trim().toLowerCase() ===
+        cleanCategory.toLowerCase() &&
+      budget.month === month
     );
 
     if (alreadyExists) {
@@ -28,14 +34,13 @@ function AddBudget() {
 
     const newBudget = {
       id: crypto.randomUUID(),
-      category,
-      amount: Number(amount),
+      category: cleanCategory,
+      amount: numericAmount,
       month,
     };
 
     addBudget(newBudget);
 
-    // Reset form
     setCategory("");
     setAmount("");
     setMonth("");
@@ -50,7 +55,6 @@ function AddBudget() {
       <form onSubmit={handleSubmit}>
         <div>
           <label>Category:</label>
-
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -70,7 +74,6 @@ function AddBudget() {
 
         <div>
           <label>Monthly Limit (DH):</label>
-
           <input
             type="number"
             min="0.01"
@@ -84,7 +87,6 @@ function AddBudget() {
 
         <div>
           <label>Month:</label>
-
           <input
             type="month"
             value={month}
