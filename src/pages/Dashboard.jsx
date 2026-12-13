@@ -1,9 +1,10 @@
+
 import StatCard from '../Components/StatCard';
+
 import {
     Wallet,
     TrendingDown,
     TrendingUp,
-    PieChart,
     Savings
 } from '@mui/icons-material';
 
@@ -14,69 +15,137 @@ import { useTransactions } from '../context/TransactionContext';
 import { useBudgets } from '../context/BudgetContext';
 
 function Dashboard() {
+
     const { transactions } = useTransactions();
     const { budgets } = useBudgets();
 
-    // Transaction calculations
+    // =====================================
+    // 1. TRANSACTION CALCULATIONS
+    // =====================================
+
     const totalIncome = transactions
         .filter(transaction => transaction.type === 'income')
-        .reduce((total, transaction) => total + Number(transaction.amount), 0);
+        .reduce(
+            (total, transaction) =>
+                total + Number(transaction.amount || 0),
+            0
+        );
 
     const totalExpenses = transactions
         .filter(transaction => transaction.type === 'expense')
-        .reduce((total, transaction) => total + Number(transaction.amount), 0);
+        .reduce(
+            (total, transaction) =>
+                total + Number(transaction.amount || 0),
+            0
+        );
 
     const totalBalance = totalIncome - totalExpenses;
 
-    // Current month
+
+    // =====================================
+    // 2. CURRENT MONTH
+    // =====================================
+
     const today = new Date();
 
     const currentMonth =
         `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
 
-    // Budgets for current month
+
+    // =====================================
+    // 3. CURRENT MONTH BUDGETS
+    // =====================================
+
     const monthlyBudgets = budgets.filter(
         budget => budget.month === currentMonth
     );
 
-    // Total budget
     const totalBudget = monthlyBudgets.reduce(
-        (total, budget) => total + Number(budget.amount),
+        (total, budget) =>
+            total + Number(budget.amount || 0),
         0
     );
 
-    // Expenses belonging to budgeted categories
+
+    // =====================================
+    // 4. BUDGET SPENT
+    // =====================================
+
     const totalBudgetSpent = transactions
-        .filter(transaction =>
-            transaction.type === 'expense' &&
-            transaction.date?.slice(0, 7) === currentMonth &&
-            monthlyBudgets.some(
-                budget => budget.category === transaction.category
-            )
-        )
+        .filter(transaction => {
+
+            const isExpense =
+                transaction.type === 'expense';
+
+            const isCurrentMonth =
+                transaction.date?.slice(0, 7) === currentMonth;
+
+            const hasMatchingBudget = monthlyBudgets.some(budget => {
+
+                const budgetCategory =
+                    budget.category?.trim().toLowerCase();
+
+                const transactionCategory =
+                    transaction.category?.trim().toLowerCase();
+
+                return budgetCategory === transactionCategory;
+            });
+
+            return (
+                isExpense &&
+                isCurrentMonth &&
+                hasMatchingBudget
+            );
+        })
         .reduce(
-            (total, transaction) => total + Number(transaction.amount),
+            (total, transaction) =>
+                total + Number(transaction.amount || 0),
             0
         );
 
-    // Remaining budget
-    const remainingBudget = totalBudget - totalBudgetSpent;
+
+    // =====================================
+    // 5. REMAINING BUDGET
+    // =====================================
+
+    const remainingBudget =
+        totalBudget - totalBudgetSpent;
 
     const budgetPercentage = totalBudget > 0
         ? (totalBudgetSpent / totalBudget) * 100
         : 0;
 
+
+    // =====================================
+    // 6. BUDGET STATUS
+    // =====================================
+
+    const isBudgetExceeded =
+        totalBudgetSpent > totalBudget;
+
+    const isBudgetWarning =
+        budgetPercentage >= 80 && !isBudgetExceeded;
+
+
     return (
-        <div className='Dashboard'>
-            <div className='Dashboard-heading'>
+        <div className="dashboard">
+
+            {/* DASHBOARD HEADER */}
+
+            <div className="dashboard-heading">
                 <div>
                     <h1>Finance Dashboard</h1>
-                    <p>Welcome back. Here's your financial overview</p>
+                    <p>
+                        Welcome back. Here's your financial overview.
+                    </p>
                 </div>
             </div>
 
-            {/* Financial Statistics */}
+
+            {/* FINANCIAL STATISTICS */}
+
             <div className="stats-container">
+
                 <StatCard
                     title="Total Balance"
                     amount={`${totalBalance.toFixed(2)} DH`}
@@ -100,12 +169,18 @@ function Dashboard() {
                     color="red"
                     percentage="Total expenses"
                 />
+
             </div>
 
-            {/* Monthly Budget Statistics */}
-            <h2>Monthly Budget Overview</h2>
+
+            {/* MONTHLY BUDGET STATISTICS */}
+
+            <h2 className="budget-overview-title">
+                Monthly Budget Overview
+            </h2>
 
             <div className="stats-container">
+
                 <StatCard
                     title="Total Budget"
                     amount={`${totalBudget.toFixed(2)} DH`}
@@ -129,34 +204,77 @@ function Dashboard() {
                     color="green"
                     percentage="Available budget"
                 />
+
             </div>
 
-            {/* Budget Progress */}
+
+            {/* BUDGET PROGRESS */}
+
             {totalBudget > 0 && (
+
                 <div className="budget-progress">
-                    <h3>Budget Progress</h3>
 
-                    <p>
-                        {budgetPercentage.toFixed(1)}% of your monthly
-                        budget used
-                    </p>
+                    <div className="budget-progress-header">
+                        <div>
+                            <h3>Budget Progress</h3>
+                            <p>
+                                {budgetPercentage.toFixed(1)}% of your monthly budget used
+                            </p>
+                        </div>
 
-                    <progress
-                        value={Math.min(budgetPercentage, 100)}
-                        max="100"
-                    />
+                        <strong>
+                            {budgetPercentage.toFixed(1)}%
+                        </strong>
+                    </div>
 
-                    {remainingBudget < 0 && (
-                        <p>
-                            Warning: You exceeded your monthly budget!
+                    <div className="budget-progress-track">
+                        <div
+                            className={`budget-progress-fill ${
+                                isBudgetExceeded
+                                    ? 'exceeded'
+                                    : isBudgetWarning
+                                    ? 'warning'
+                                    : ''
+                            }`}
+                            style={{
+                                width: `${Math.min(budgetPercentage, 100)}%`
+                            }}
+                        />
+                    </div>
+
+                    {isBudgetExceeded && (
+                        <p className="budget-alert danger">
+                            Warning! You exceeded your monthly budget by{' '}
+                            {Math.abs(remainingBudget).toFixed(2)} DH.
                         </p>
                     )}
+
+                    {isBudgetWarning && (
+                        <p className="budget-alert warning">
+                            Attention! You have used more than 80% of your budget.
+                        </p>
+                    )}
+
+                    {!isBudgetWarning && !isBudgetExceeded && (
+                        <p className="budget-alert success">
+                            Your budget is under control.
+                        </p>
+                    )}
+
                 </div>
+
             )}
+
+
+            {/* FINANCIAL CHART */}
 
             <FinancialOverview />
 
+
+            {/* RECENT TRANSACTIONS */}
+
             <RecentTransactions />
+
         </div>
     );
 }
