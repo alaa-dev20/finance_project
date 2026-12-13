@@ -213,6 +213,30 @@ const handleExportCSV = () => {
         ))}
       </select>
 
+      {/* Filter by Date */}
+      <div>
+        <label>From:</label>
+        <input
+          type="date"
+          value={dateFrom}
+          onChange={e => {
+            setDateFrom(e.target.value);
+            setCurrentPage(1);
+          }}
+        />
+      
+        <label>To:</label>
+        <input
+          type="date"
+          value={dateTo}
+          min={dateFrom || undefined}
+          onChange={e => {
+            setDateTo(e.target.value);
+            setCurrentPage(1);
+          }}
+        />
+      </div>
+
       {/* Sort */}
       <select
         value={sortBy}
