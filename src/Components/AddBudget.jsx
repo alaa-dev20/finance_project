@@ -15,16 +15,23 @@ function AddBudget() {
     const cleanCategory = category.trim();
     const numericAmount = Number(amount);
 
-    if (!cleanCategory || !month || !amount ||
-        !Number.isFinite(numericAmount) || numericAmount <= 0) {
-      alert("Please enter valid budget information.");
+    if (
+      !cleanCategory ||
+      !month ||
+      !amount ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount < 10 ||
+      numericAmount > 50000
+    ) {
+      alert("Amount must be between 10 and 50,000 DH.");
       return;
     }
 
-    const alreadyExists = budgets.some((budget) =>
-      budget.category?.trim().toLowerCase() ===
-        cleanCategory.toLowerCase() &&
-      budget.month === month
+    const alreadyExists = budgets.some(
+      budget =>
+        budget.category?.trim().toLowerCase() ===
+          cleanCategory.toLowerCase() &&
+        budget.month === month
     );
 
     if (alreadyExists) {
@@ -32,14 +39,16 @@ function AddBudget() {
       return;
     }
 
-    const newBudget = {
-      id: crypto.randomUUID(),
+    const success = addBudget({
       category: cleanCategory,
       amount: numericAmount,
-      month,
-    };
+      month
+    });
 
-    addBudget(newBudget);
+    if (!success) {
+      alert("Unable to add budget. Please check your information.");
+      return;
+    }
 
     setCategory("");
     setAmount("");
@@ -49,7 +58,7 @@ function AddBudget() {
   };
 
   return (
-    <div>
+    <div className="add-budget">
       <h2>Add Monthly Budget</h2>
 
       <form onSubmit={handleSubmit}>
@@ -76,7 +85,8 @@ function AddBudget() {
           <label>Monthly Limit (DH):</label>
           <input
             type="number"
-            min="0.01"
+            min="10"
+            max="50000"
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
