@@ -1,0 +1,102 @@
+.budget-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.budget-edit {
+    background: #e8f5e9;
+    color: #16a34a;
+    border: none;
+    padding: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.edit-budget-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.edit-budget-modal {
+    background: white;
+    padding: 25px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 450px;
+}
+
+.edit-budget-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.edit-budget-modal input,
+.edit-budget-modal select {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.edit-budget-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.edit-budget-actions button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.budget-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.budget-stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.budget-stat-card svg {
+    color: #16a34a;
+    flex-shrink: 0;
+}
+
+.budget-stat-card p {
+    color: #777;
+    font-size: 13px;
+}
+
+.budget-stat-card h3 {
+    margin-top: 7px;
+    font-size: 19px;
+}
+
+@media (max-width: 900px) {
+    .budget-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 500px) {
+    .budget-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
