@@ -7,8 +7,30 @@ import {
 
 const TransactionContext = createContext(null);
 
+// Validate transaction data
+const isValidTransaction = (transaction) => {
+  const amount = Number(transaction.amount);
+
+  return (
+    typeof transaction.title === 'string' &&
+    transaction.title.trim() !== '' &&
+    typeof transaction.category === 'string' &&
+    transaction.category.trim() !== '' &&
+    Boolean(transaction.date) &&
+    Number.isFinite(amount) &&
+    amount >= 10 &&
+    amount <= 50000 &&
+    ['income', 'expense'].includes(transaction.type)
+  );
+};
+
+// Calculate the next recurring date
 const getNextDate = (date, frequency) => {
+  if (!date || !frequency) return null;
+
   const next = new Date(`${date}T12:00:00`);
+
+  if (Number.isNaN(next.getTime())) return null;
 
   switch (frequency) {
     case 'daily':
@@ -21,6 +43,7 @@ const getNextDate = (date, frequency) => {
 
     case 'monthly': {
       const originalDay = next.getDate();
+
       next.setDate(1);
       next.setMonth(next.getMonth() + 1);
 
@@ -34,9 +57,23 @@ const getNextDate = (date, frequency) => {
       break;
     }
 
-    case 'yearly':
+    case 'yearly': {
+      const originalMonth = next.getMonth();
+      const originalDay = next.getDate();
+
+      next.setDate(1);
       next.setFullYear(next.getFullYear() + 1);
+      next.setMonth(originalMonth);
+
+      const lastDay = new Date(
+        next.getFullYear(),
+        originalMonth + 1,
+        0
+      ).getDate();
+
+      next.setDate(Math.min(originalDay, lastDay));
       break;
+    }
 
     default:
       return null;
@@ -49,17 +86,33 @@ const getNextDate = (date, frequency) => {
   ].join('-');
 };
 
+// Get today's date
+const getToday = () => {
+  const today = new Date();
+
+  return [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0')
+  ].join('-');
+};
+
 export function TransactionProvider({ children }) {
 
   const [transactions, setTransactions] = useState(() => {
-    const savedTransactions = localStorage.getItem('transactions');
+    try {
+      const savedTransactions = localStorage.getItem('transactions');
 
-    return savedTransactions
-      ? JSON.parse(savedTransactions)
-      : [];
+      return savedTransactions
+        ? JSON.parse(savedTransactions)
+        : [];
+    } catch (error) {
+      console.error('Error loading transactions:', error);
+      return [];
+    }
   });
 
-  // Save transactions
+  // Save transactions in LocalStorage
   useEffect(() => {
     localStorage.setItem(
       'transactions',
@@ -67,18 +120,13 @@ export function TransactionProvider({ children }) {
     );
   }, [transactions]);
 
-  // Generate recurring transactions
+  // Generate due recurring transactions
   useEffect(() => {
-    const today = new Date();
-    const todayString = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, '0'),
-      String(today.getDate()).padStart(2, '0')
-    ].join('-');
+    const todayString = getToday();
 
     setTransactions(prev => {
       let updatedTransactions = [...prev];
-      let generated = false;
+      let hasChanges = false;
 
       const recurringTransactions = prev.filter(
         transaction =>
@@ -92,7 +140,11 @@ export function TransactionProvider({ children }) {
 
         let safetyLimit = 0;
 
-        while (nextDate && nextDate <= todayString && safetyLimit < 1000) {
+        while (
+          nextDate &&
+          nextDate <= todayString &&
+          safetyLimit < 5000
+        ) {
           const alreadyExists = updatedTransactions.some(
             transaction =>
               transaction.recurringSourceId === original.id &&
@@ -101,7 +153,7 @@ export function TransactionProvider({ children }) {
 
           if (!alreadyExists) {
             updatedTransactions.push({
-              id: crypto.randomUUID(),
+              id: `${original.id}_${nextDate}`,
               title: original.title,
               amount: Number(original.amount),
               type: original.type,
@@ -111,7 +163,7 @@ export function TransactionProvider({ children }) {
               recurringSourceId: original.id
             });
 
-            generated = true;
+            hasChanges = true;
           }
 
           nextDate = getNextDate(nextDate, original.frequency);
@@ -121,44 +173,82 @@ export function TransactionProvider({ children }) {
         if (original.nextRecurringDate !== nextDate) {
           updatedTransactions = updatedTransactions.map(transaction =>
             transaction.id === original.id
-              ? { ...transaction, nextRecurringDate: nextDate }
+              ? {
+                  ...transaction,
+                  nextRecurringDate: nextDate
+                }
               : transaction
           );
 
-          generated = true;
+          hasChanges = true;
         }
       });
 
-      return generated ? updatedTransactions : prev;
+      return hasChanges ? updatedTransactions : prev;
     });
   }, []);
 
   // Add transaction
   const addTransaction = (transaction) => {
+    if (!isValidTransaction(transaction)) {
+      console.error('Invalid transaction data');
+      return false;
+    }
+
     const newTransaction = {
-      id: crypto.randomUUID(),
-      ...transaction
+      ...transaction,
+      amount: Number(transaction.amount),
+      id: crypto.randomUUID()
     };
 
     setTransactions(prev => [...prev, newTransaction]);
+
+    return true;
   };
 
   // Delete transaction
   const deleteTransaction = (id) => {
     setTransactions(prev =>
-      prev.filter(transaction => transaction.id !== id)
+      prev.filter(transaction =>
+        transaction.id !== id &&
+        transaction.recurringSourceId !== id
+      )
     );
   };
 
   // Update transaction
   const updateTransaction = (id, updatedData) => {
+    const existingTransaction = transactions.find(
+      transaction => transaction.id === id
+    );
+
+    if (!existingTransaction) {
+      return false;
+    }
+
+    const updatedTransaction = {
+      ...existingTransaction,
+      ...updatedData
+    };
+
+    if (!isValidTransaction(updatedTransaction)) {
+      console.error('Invalid transaction data');
+      return false;
+    }
+
     setTransactions(prev =>
       prev.map(transaction =>
         transaction.id === id
-          ? { ...transaction, ...updatedData }
+          ? {
+              ...transaction,
+              ...updatedData,
+              amount: Number(updatedData.amount)
+            }
           : transaction
       )
     );
+
+    return true;
   };
 
   return (
