@@ -19,9 +19,7 @@ function Dashboard() {
     const { transactions } = useTransactions();
     const { budgets } = useBudgets();
 
-    // =====================================
-    // 1. TRANSACTION CALCULATIONS
-    // =====================================
+
 
     const totalIncome = transactions
         .filter(transaction => transaction.type === 'income')
