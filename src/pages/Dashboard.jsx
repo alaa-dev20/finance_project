@@ -1,4 +1,3 @@
-
 import StatCard from '../Components/StatCard';
 
 import {
@@ -7,12 +6,13 @@ import {
     TrendingUp,
     Savings
 } from '@mui/icons-material';
-
 import FinancialOverview from '../Components/Financialoverview';
 import RecentTransactions from '../Components/Recenttransactions';
 
 import { useTransactions } from '../context/TransactionContext';
 import { useBudgets } from '../context/BudgetContext';
+import './Dashboard.css';
+
 
 function Dashboard() {
 

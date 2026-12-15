@@ -1,0 +1,194 @@
+.dashboard {
+    width: 100%;
+    min-height: 100vh;
+    padding: 30px;
+    color: #f5f0e6;
+    background: #101411;
+    font-family: inherit;
+}
+
+/* HEADER */
+
+.dashboard-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.dashboard-heading h1 {
+    color: #f5f0e6;
+    font-size: 30px;
+    font-weight: 750;
+    margin: 0 0 8px;
+    letter-spacing: -0.7px;
+}
+
+.dashboard-heading p {
+    color: #9da99f;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* SECTION TITLES */
+
+.budget-overview-title {
+    color: #f5f0e6;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 35px 0 20px;
+}
+
+/* STATISTICS GRID */
+
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+/* StatCard compatibility */
+
+.stats-container > * {
+    min-width: 0;
+}
+
+/* BUDGET PROGRESS */
+
+.budget-progress {
+    background: linear-gradient(135deg, #1b261e, #151c17);
+    border: 1px solid rgba(198, 161, 91, 0.22);
+    border-radius: 18px;
+    padding: 25px;
+    margin: 30px 0;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.budget-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.budget-progress-header h3 {
+    color: #f5f0e6;
+    font-size: 18px;
+    margin: 0 0 7px;
+    font-weight: 700;
+}
+
+.budget-progress-header p {
+    color: #9da99f;
+    font-size: 13px;
+    margin: 0;
+}
+
+.budget-progress-header strong {
+    color: #d8b56d;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+/* PROGRESS BAR */
+
+.budget-progress-track {
+    height: 12px;
+    width: 100%;
+    background: #303b32;
+    border-radius: 30px;
+    overflow: hidden;
+}
+
+.budget-progress-fill {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, #27834c, #65c987);
+    border-radius: 30px;
+    transition: width 0.5s ease;
+}
+
+.budget-progress-fill.warning {
+    background: linear-gradient(90deg, #c28d35, #e5bd68);
+}
+
+.budget-progress-fill.exceeded {
+    background: linear-gradient(90deg, #b94a43, #ed7569);
+}
+
+/* BUDGET ALERTS */
+
+.budget-alert {
+    font-size: 13px;
+    margin: 17px 0 0;
+    font-weight: 600;
+}
+
+.budget-alert.success {
+    color: #72c990;
+}
+
+.budget-alert.warning {
+    color: #e5bd68;
+}
+
+.budget-alert.danger {
+    color: #f17d73;
+}
+
+/* CHART & RECENT TRANSACTIONS SPACING */
+
+.dashboard > *:not(.stats-container):not(.dashboard-heading) {
+    margin-bottom: 25px;
+}
+
+/* RESPONSIVE TABLET */
+
+@media (max-width: 1024px) {
+    .dashboard {
+        padding: 24px;
+    }
+
+    .stats-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+/* RESPONSIVE MOBILE */
+
+@media (max-width: 600px) {
+    .dashboard {
+        padding: 16px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 24px;
+    }
+
+    .dashboard-heading p {
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .stats-container {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .budget-overview-title {
+        font-size: 19px;
+        margin-top: 28px;
+    }
+
+    .budget-progress {
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .budget-progress-header strong {
+        font-size: 21px;
+    }
+}
