@@ -1,0 +1,246 @@
+
+/* =====================================
+   RECENT TRANSACTIONS
+===================================== */
+
+.recent-transactions {
+    width: 100%;
+    padding: 28px;
+    margin: 30px 0;
+    background: linear-gradient(145deg, #19211b, #151b17);
+    border: 1px solid rgba(220, 220, 200, 0.09);
+    border-radius: 22px;
+    transition: border-color 0.3s ease;
+}
+
+.recent-transactions:hover {
+    border-color: rgba(213, 177, 102, 0.22);
+}
+
+/* HEADER */
+
+.recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.recent-header h2 {
+    color: #F5F0E6;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.recent-header p {
+    color: #9DA99F;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* VIEW ALL */
+
+.view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 15px;
+    border: 1px solid rgba(213, 177, 102, 0.25);
+    border-radius: 10px;
+    background: rgba(213, 177, 102, 0.07);
+    color: #D8B56D;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.view-all:hover {
+    background: rgba(213, 177, 102, 0.16);
+    border-color: #D8B56D;
+    transform: translateX(3px);
+}
+
+.view-all span {
+    font-size: 18px;
+}
+
+/* TRANSACTIONS LIST */
+
+.transactions-list {
+    display: flex;
+    flex-direction: column;
+}
+
+/* TRANSACTION ITEM */
+
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 12px;
+    border-bottom: 1px solid rgba(220, 220, 200, 0.07);
+    border-radius: 12px;
+    transition: all 0.25s ease;
+}
+
+.transaction-item:last-child {
+    border-bottom: none;
+}
+
+.transaction-item:hover {
+    background: rgba(213, 177, 102, 0.045);
+    transform: translateX(4px);
+}
+
+/* LEFT SIDE */
+
+.transaction-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+}
+
+.transaction-icon {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+}
+
+.transaction-icon.income {
+    color: #36C58B;
+    background: rgba(30, 175, 117, 0.13);
+}
+
+.transaction-icon.expense {
+    color: #D8B56D;
+    background: rgba(213, 177, 102, 0.13);
+}
+
+/* DETAILS */
+
+.transaction-details {
+    min-width: 0;
+}
+
+.transaction-details h4 {
+    color: #F5F0E6;
+    font-size: 15px;
+    font-weight: 650;
+    margin: 0 0 7px;
+    overflow-wrap: anywhere;
+}
+
+.transaction-details p {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    color: #929E94;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* AMOUNT */
+
+.transaction-amount {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.transaction-amount.income {
+    color: #36C58B;
+}
+
+.transaction-amount.expense {
+    color: #D8B56D;
+}
+
+/* EMPTY STATE */
+
+.recent-empty {
+    text-align: center;
+    padding: 45px 15px;
+}
+
+.empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 15px;
+    border-radius: 18px;
+    color: #D8B56D;
+    background: rgba(213, 177, 102, 0.1);
+}
+
+.recent-empty h3 {
+    color: #F5F0E6;
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.recent-empty p {
+    color: #929E94;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    .recent-transactions {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .recent-header h2 {
+        font-size: 18px;
+    }
+
+    .recent-header p {
+        font-size: 12px;
+    }
+
+    .view-all {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .transaction-item {
+        padding: 16px 5px;
+        gap: 8px;
+    }
+
+    .transaction-info {
+        gap: 10px;
+    }
+
+    .transaction-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .transaction-details h4 {
+        font-size: 13px;
+    }
+
+    .transaction-details p {
+        font-size: 10px;
+    }
+
+    .transaction-amount {
+        font-size: 12px;
+    }
+}
