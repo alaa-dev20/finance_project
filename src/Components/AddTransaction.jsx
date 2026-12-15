@@ -1,6 +1,16 @@
-
 import { useState, useEffect } from 'react';
 import { useTransactions } from '../context/TransactionContext';
+import {
+  PlusCircle,
+  Pencil,
+  Wallet,
+  CalendarDays,
+  Repeat,
+  X,
+  Check
+} from 'lucide-react';
+
+import './AddTransaction.css';
 
 const initialFormData = {
   title: '',
@@ -54,23 +64,17 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
     const cleanCategory = formData.category.trim();
     const numericAmount = Number(formData.amount);
 
-    if (
-      !cleanTitle ||
-      !cleanCategory ||
-      !formData.amount ||
-      !formData.date
-    ) {
-      alert('Please fill in all fields');
+    if (!cleanTitle || !cleanCategory || !formData.amount || !formData.date) {
+      alert('Please fill in all fields.');
       return;
     }
 
-    // Amount validation: minimum 10, maximum 50,000
     if (
       !Number.isFinite(numericAmount) ||
       numericAmount < 10 ||
       numericAmount > 50000
     ) {
-      alert('Amount must be between 10 MAD and 50,000 MAD');
+      alert('Amount must be between 10 DH and 50,000 DH.');
       return;
     }
 
@@ -80,113 +84,204 @@ function AddTransaction({ editingTransaction, setEditingTransaction }) {
       category: cleanCategory,
       amount: numericAmount,
       isRecurring: formData.isRecurring,
-      ...(formData.isRecurring
-        ? { frequency: formData.frequency }
-        : { frequency: null })
+      frequency: formData.isRecurring ? formData.frequency : null
     };
 
+    let success;
+
     if (editingTransaction) {
-      updateTransaction(editingTransaction.id, transactionData);
-      alert('Transaction updated!');
+      success = updateTransaction(editingTransaction.id, transactionData);
     } else {
-      addTransaction(transactionData);
-      alert('Transaction added!');
+      success = addTransaction(transactionData);
     }
+
+    // Stop if the Context rejects the transaction
+    if (success === false) {
+      alert('Unable to save this transaction. Please check your information.');
+      return;
+    }
+
+    alert(
+      editingTransaction
+        ? 'Transaction updated successfully!'
+        : 'Transaction added successfully!'
+    );
 
     resetForm();
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>
-        {editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
-      </h2>
+    <section className="add-transaction-card">
 
-      <input
-        type="text"
-        name="title"
-        placeholder="Title"
-        value={formData.title}
-        onChange={handleChange}
-        required
-      />
-
-      <input
-        type="number"
-        name="amount"
-        placeholder="Amount (10 - 50,000 MAD)"
-        min="10"
-        max="50000"
-        step="0.01"
-        value={formData.amount}
-        onChange={handleChange}
-        required
-      />
-
-      <select
-        name="type"
-        value={formData.type}
-        onChange={handleChange}
-      >
-        <option value="expense">Expense</option>
-        <option value="income">Income</option>
-      </select>
-
-      <input
-        type="text"
-        name="category"
-        placeholder="Category"
-        value={formData.category}
-        onChange={handleChange}
-        required
-      />
-
-      <input
-        type="date"
-        name="date"
-        value={formData.date}
-        onChange={handleChange}
-        required
-      />
-
-      <label>
-        <input
-          type="checkbox"
-          name="isRecurring"
-          checked={formData.isRecurring}
-          onChange={e =>
-            setFormData(prev => ({
-              ...prev,
-              isRecurring: e.target.checked
-            }))
+      <div className="add-transaction-heading">
+        <div className="add-transaction-heading-icon">
+          {editingTransaction
+            ? <Pencil size={21} />
+            : <PlusCircle size={21} />
           }
-        />
-        Recurring Transaction
-      </label>
+        </div>
 
-      {formData.isRecurring && (
-        <select
-          name="frequency"
-          value={formData.frequency}
-          onChange={handleChange}
-        >
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-          <option value="yearly">Yearly</option>
-        </select>
-      )}
+        <div>
+          <h2>
+            {editingTransaction ? 'Edit Transaction' : 'Add Transaction'}
+          </h2>
+          <p>
+            {editingTransaction
+              ? 'Update your transaction information.'
+              : 'Record a new financial activity.'}
+          </p>
+        </div>
+      </div>
 
-      <button type="submit">
-        {editingTransaction ? 'Save Changes' : 'Add Transaction'}
-      </button>
+      <form className="add-transaction-form" onSubmit={handleSubmit}>
 
-      {editingTransaction && (
-        <button type="button" onClick={resetForm}>
-          Cancel
-        </button>
-      )}
-    </form>
+        <div className="transaction-form-grid">
+
+          <div className="form-field">
+            <label htmlFor="transaction-title">Transaction Title</label>
+            <input
+              id="transaction-title"
+              type="text"
+              name="title"
+              placeholder="Example: Grocery shopping"
+              value={formData.title}
+              onChange={handleChange}
+              maxLength={80}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="transaction-amount">Amount (DH)</label>
+            <div className="amount-input-wrapper">
+              <Wallet size={18} />
+              <input
+                id="transaction-amount"
+                type="number"
+                name="amount"
+                placeholder="10 - 50,000"
+                min="10"
+                max="50000"
+                step="0.01"
+                value={formData.amount}
+                onChange={handleChange}
+                required
+              />
+            </div>
+            <small>Minimum 10 DH · Maximum 50,000 DH</small>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="transaction-type">Transaction Type</label>
+            <select
+              id="transaction-type"
+              name="type"
+              value={formData.type}
+              onChange={handleChange}
+            >
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="transaction-category">Category</label>
+            <input
+              id="transaction-category"
+              type="text"
+              name="category"
+              placeholder="Example: Food"
+              value={formData.category}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="transaction-date">Transaction Date</label>
+            <div className="date-input-wrapper">
+              <CalendarDays size={18} />
+              <input
+                id="transaction-date"
+                type="date"
+                name="date"
+                value={formData.date}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+        </div>
+
+        <div className="recurring-section">
+
+          <label className="recurring-toggle">
+            <input
+              type="checkbox"
+              name="isRecurring"
+              checked={formData.isRecurring}
+              onChange={e =>
+                setFormData(prev => ({
+                  ...prev,
+                  isRecurring: e.target.checked
+                }))
+              }
+            />
+
+            <span className="custom-checkbox">
+              <Check size={14} />
+            </span>
+
+            <span className="recurring-label">
+              <strong>Recurring Transaction</strong>
+              <small>Repeat this transaction automatically.</small>
+            </span>
+
+            <Repeat className="recurring-icon" size={21} />
+          </label>
+
+          {formData.isRecurring && (
+            <div className="form-field frequency-field">
+              <label htmlFor="transaction-frequency">Repeat Frequency</label>
+              <select
+                id="transaction-frequency"
+                name="frequency"
+                value={formData.frequency}
+                onChange={handleChange}
+              >
+                <option value="daily">Daily</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          )}
+
+        </div>
+
+        <div className="transaction-form-actions">
+
+          <button className="transaction-submit-btn" type="submit">
+            {editingTransaction ? <Check size={18} /> : <PlusCircle size={18} />}
+            {editingTransaction ? 'Save Changes' : 'Add Transaction'}
+          </button>
+
+          {editingTransaction && (
+            <button
+              className="transaction-cancel-btn"
+              type="button"
+              onClick={resetForm}
+            >
+              <X size={18} />
+              Cancel
+            </button>
+          )}
+
+        </div>
+
+      </form>
+    </section>
   );
 }
 
