@@ -1,0 +1,106 @@
+
+/* FINANCIAL OVERVIEW */
+
+.financial-overview {
+    width: 100%;
+    padding: 28px;
+    margin: 30px 0;
+    background: linear-gradient(145deg, #19211b, #151b17);
+    border: 1px solid rgba(220, 220, 200, 0.09);
+    border-radius: 22px;
+    transition: all 0.3s ease;
+}
+
+.financial-overview:hover {
+    border-color: rgba(213, 177, 102, 0.25);
+}
+
+/* HEADER */
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.section-header h2 {
+    color: #F5F0E6;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.section-header p {
+    color: #9DA99F;
+    font-size: 13px;
+    margin: 0;
+}
+
+.chart-period {
+    padding: 9px 16px;
+    border: 1px solid rgba(213,177,102,0.25);
+    border-radius: 10px;
+    background: rgba(213,177,102,0.08);
+    color: #D8B56D;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* CHART */
+
+.chart-container {
+    width: 100%;
+    height: 350px;
+    min-width: 0;
+}
+
+.recharts-wrapper {
+    outline: none;
+}
+
+.recharts-legend-item-text {
+    color: #D5D9D3 !important;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+    .financial-overview {
+        padding: 20px;
+        border-radius: 18px;
+    }
+
+    .section-header h2 {
+        font-size: 18px;
+    }
+
+    .chart-container {
+        height: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    .financial-overview {
+        padding: 15px;
+    }
+
+    .section-header {
+        align-items: flex-start;
+    }
+
+    .section-header p {
+        max-width: 200px;
+        line-height: 1.5;
+    }
+
+    .chart-period {
+        padding: 7px 10px;
+        font-size: 11px;
+    }
+
+    .chart-container {
+        height: 270px;
+    }
+}
